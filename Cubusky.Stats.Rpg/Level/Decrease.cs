@@ -14,7 +14,11 @@ public readonly record struct Decrease<TInteger>(TInteger Value) : IOperation<Le
 
     public static void Callback(Level<TInteger> level, in Decrease<TInteger> decrease, Level<TInteger>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(decrease.Value, nameof(decrease.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(decrease.Value, nameof(decrease.Value));
+        if (decrease.Value == TInteger.Zero)
+        {
+            return;
+        }
 
         if (level.TrySet(level.Value - decrease.Value, out var oldValue))
         {

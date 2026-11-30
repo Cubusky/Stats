@@ -14,7 +14,12 @@ public readonly record struct Revive<TNumber>(TNumber Value) : IOperation<HitPoi
 
     public static void Callback(HitPoints<TNumber> hitPoints, in Revive<TNumber> revive, HitPoints<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(revive.Value, nameof(revive.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(revive.Value, nameof(revive.Value));
+        if (revive.Value == TNumber.Zero)
+        {
+            return;
+        }
+
         if (!hitPoints.IsDead)
         {
             return;

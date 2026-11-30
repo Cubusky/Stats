@@ -4,7 +4,7 @@ using Cubusky.BuildingBlocks.Collections;
 
 namespace Cubusky.Stats.Rpg.HitPoints;
 
-public readonly record struct Heal<TNumber>(TNumber Value, bool IfDead = false) : IOperation<HitPoints<TNumber>>
+public readonly record struct Heal<TNumber>(TNumber Value, bool FromDeath = false) : IOperation<HitPoints<TNumber>>
     where TNumber : INumberBase<TNumber>
 {
     static Heal()
@@ -14,15 +14,21 @@ public readonly record struct Heal<TNumber>(TNumber Value, bool IfDead = false) 
 
     public static void Callback(HitPoints<TNumber> hitPoints, in Heal<TNumber> heal, HitPoints<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(heal.Value, nameof(heal.Value));
-        if (hitPoints.IsDead && !heal.IfDead)
+        ArgumentOutOfRangeException.ThrowIfNegative(heal.Value, nameof(heal.Value));
+        if (heal.Value == TNumber.Zero)
+        {
+            return;
+        }
+
+        var wasDead = hitPoints.IsDead;
+        if (wasDead && !heal.FromDeath)
         {
             return;
         }
 
         if (hitPoints.TrySet(hitPoints.Value + heal.Value, out var oldValue))
         {
-            broadcaster.Broadcast(new Heal<TNumber>(hitPoints.Value - oldValue, heal.IfDead));
+            broadcaster.Broadcast(new Heal<TNumber>(hitPoints.Value - oldValue, wasDead));
         }
     }
 }

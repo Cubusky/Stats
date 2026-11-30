@@ -14,7 +14,11 @@ public readonly record struct Consume<TNumber>(TNumber Value) : IOperation<ManaP
 
     public static void Callback(ManaPoints<TNumber> manaPoints, in Consume<TNumber> consume, ManaPoints<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(consume.Value, nameof(consume.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(consume.Value, nameof(consume.Value));
+        if (consume.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (manaPoints.TrySet(manaPoints.Value - consume.Value, out var oldValue))
         {

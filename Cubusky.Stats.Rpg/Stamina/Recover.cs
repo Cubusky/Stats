@@ -4,7 +4,7 @@ using Cubusky.BuildingBlocks.Collections;
 
 namespace Cubusky.Stats.Rpg.Stamina;
 
-public readonly record struct Recover<TNumber>(TNumber Value, bool IfExhausted = false) : IOperation<Stamina<TNumber>>
+public readonly record struct Recover<TNumber>(TNumber Value, bool FromExhaustion = false) : IOperation<Stamina<TNumber>>
     where TNumber : INumberBase<TNumber>
 {
     static Recover()
@@ -14,15 +14,21 @@ public readonly record struct Recover<TNumber>(TNumber Value, bool IfExhausted =
 
     public static void Callback(Stamina<TNumber> stamina, in Recover<TNumber> recover, Stamina<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(recover.Value, nameof(recover.Value));
-        if (stamina.IsExhausted && !recover.IfExhausted)
+        ArgumentOutOfRangeException.ThrowIfNegative(recover.Value, nameof(recover.Value));
+        if (recover.Value == TNumber.Zero)
+        {
+            return;
+        }
+
+        var wasExhausted = stamina.IsExhausted;
+        if (wasExhausted && !recover.FromExhaustion)
         {
             return;
         }
 
         if (stamina.TrySet(stamina.Value + recover.Value, out var oldValue))
         {
-            broadcaster.Broadcast(new Recover<TNumber>(stamina.Value - oldValue, recover.IfExhausted));
+            broadcaster.Broadcast(new Recover<TNumber>(stamina.Value - oldValue, wasExhausted));
         }
     }
 }

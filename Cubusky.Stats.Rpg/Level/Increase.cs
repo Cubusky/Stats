@@ -14,7 +14,11 @@ public readonly record struct Increase<TInteger>(TInteger Value) : IOperation<Le
 
     public static void Callback(Level<TInteger> level, in Increase<TInteger> increase, Level<TInteger>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(increase.Value, nameof(increase.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(increase.Value, nameof(increase.Value));
+        if (increase.Value == TInteger.Zero)
+        {
+            return;
+        }
 
         if (level.TrySet(level.Value + increase.Value, out var oldValue))
         {

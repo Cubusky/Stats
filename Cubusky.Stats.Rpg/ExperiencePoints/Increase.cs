@@ -14,7 +14,11 @@ public readonly record struct Increase<TNumber>(TNumber Value, int Loops = 0) : 
 
     public static void Callback(ExperiencePoints<TNumber> experiencePoints, in Increase<TNumber> increase, ExperiencePoints<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(increase.Value, nameof(increase.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(increase.Value, nameof(increase.Value));
+        if (increase.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         var (min, max) = (experiencePoints.Min, experiencePoints.Max);
         var minMaxDelta = max - min;
@@ -27,13 +31,15 @@ public readonly record struct Increase<TNumber>(TNumber Value, int Loops = 0) : 
             if (experiencePoints.TrySet(max, out var oldValue))
             {
                 total = max - oldValue;
-                broadcaster.Broadcast(new Increase<TNumber>(increase.Loops == 0 ? total : total + minMaxDelta * TNumber.CreateChecked(increase.Loops), increase.Loops));
+
+                var value = loops == 0 ? total : total + minMaxDelta * TNumber.CreateChecked(increase.Loops);
+                broadcaster.Broadcast(new Increase<TNumber>(value, increase.Loops));
             }
         }
         else
         {
             experiencePoints.Value = loops == 0 ? total : total - minMaxDelta * TNumber.CreateChecked(loops);
-            broadcaster.Broadcast(increase);
+            broadcaster.Broadcast(new Increase<TNumber>(increase.Value, loops));
         }
     }
 }

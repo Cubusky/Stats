@@ -14,7 +14,11 @@ public readonly record struct Consume<TNumber>(TNumber Value) : IOperation<Stami
 
     public static void Callback(Stamina<TNumber> stamina, in Consume<TNumber> consume, Stamina<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(consume.Value, nameof(consume.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(consume.Value, nameof(consume.Value));
+        if (consume.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (stamina.TrySet(stamina.Value - consume.Value, out var oldValue))
         {

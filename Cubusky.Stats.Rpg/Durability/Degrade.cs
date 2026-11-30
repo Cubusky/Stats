@@ -14,7 +14,11 @@ public readonly record struct Degrade<TNumber>(TNumber Value) : IOperation<Durab
 
     public static void Callback(Durability<TNumber> durability, in Degrade<TNumber> degrade, Durability<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(degrade.Value, nameof(degrade.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(degrade.Value, nameof(degrade.Value));
+        if (degrade.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (durability.TrySet(durability.Value - degrade.Value, out var oldValue))
         {

@@ -14,7 +14,11 @@ public readonly record struct Damage<TNumber>(TNumber Value) : IOperation<HitPoi
 
     public static void Callback(HitPoints<TNumber> hitPoints, in Damage<TNumber> damage, HitPoints<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(damage.Value, nameof(damage.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(damage.Value, nameof(damage.Value));
+        if (damage.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (hitPoints.TrySet(hitPoints.Value - damage.Value, out var oldValue))
         {

@@ -14,7 +14,11 @@ public readonly record struct Earn<TNumber>(TNumber Value) : IOperation<Currency
 
     public static void Callback(Currency<TNumber> currency, in Earn<TNumber> earn, Currency<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(earn.Value, nameof(earn.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(earn.Value, nameof(earn.Value));
+        if (earn.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (currency.TrySet(currency.Value + earn.Value, out var oldValue))
         {

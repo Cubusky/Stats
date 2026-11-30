@@ -14,7 +14,11 @@ public readonly record struct Repair<TNumber>(TNumber Value) : IOperation<Durabi
 
     public static void Callback(Durability<TNumber> durability, in Repair<TNumber> repair, Durability<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(repair.Value, nameof(repair.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(repair.Value, nameof(repair.Value));
+        if (repair.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (durability.TrySet(durability.Value + repair.Value, out var oldValue))
         {

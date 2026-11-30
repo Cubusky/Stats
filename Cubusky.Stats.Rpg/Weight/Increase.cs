@@ -14,7 +14,11 @@ public readonly record struct Increase<TNumber>(TNumber Value) : IOperation<Weig
 
     public static void Callback(Weight<TNumber> weight, in Increase<TNumber> increase, Weight<TNumber>.Broadcaster broadcaster)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(increase.Value, nameof(increase.Value));
+        ArgumentOutOfRangeException.ThrowIfNegative(increase.Value, nameof(increase.Value));
+        if (increase.Value == TNumber.Zero)
+        {
+            return;
+        }
 
         if (weight.TrySet(weight.Value + increase.Value, out var oldValue))
         {
