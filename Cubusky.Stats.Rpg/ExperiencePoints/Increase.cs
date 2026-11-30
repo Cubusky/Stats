@@ -4,6 +4,9 @@ using Cubusky.BuildingBlocks.Collections;
 
 namespace Cubusky.Stats.Rpg.ExperiencePoints;
 
+/// <summary>Adds experience points up to the stat's maximum.</summary>
+/// <param name="Value">The positive amount of experience points to add.</param>
+/// <param name="Loops">The number of bound crossings to apply as level advances.</param>
 public readonly record struct Increase<TNumber>(TNumber Value, int Loops = 0) : IOperation<ExperiencePoints<TNumber>>
     where TNumber : INumberBase<TNumber>
 {
@@ -12,6 +15,11 @@ public readonly record struct Increase<TNumber>(TNumber Value, int Loops = 0) : 
         OperationMap.Shared.Add<ExperiencePoints<TNumber>, Increase<TNumber>, ExperiencePoints<TNumber>.Broadcaster>(Callback);
     }
 
+    /// <summary>Applies this increase and broadcasts the operation.</summary>
+    /// <param name="experiencePoints">The experience points to update.</param>
+    /// <param name="increase">The requested increase.</param>
+    /// <param name="broadcaster">The broadcaster used to publish the operation.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="Value"/> is negative.</exception>
     public static void Callback(ExperiencePoints<TNumber> experiencePoints, in Increase<TNumber> increase, ExperiencePoints<TNumber>.Broadcaster broadcaster)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(increase.Value, nameof(increase.Value));

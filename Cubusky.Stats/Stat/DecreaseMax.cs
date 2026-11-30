@@ -6,7 +6,6 @@ using System.Numerics;
 namespace Cubusky.Stats.Stat;
 
 /// <summary>Decreases a stat's maximum clamped to the stat's minimum.</summary>
-/// <typeparam name="TNumber">The numeric type used by the stat.</typeparam>
 /// <param name="Value">The positive amount to subtract from the maximum.</param>
 public readonly record struct DecreaseMax<TNumber>(TNumber Value) : IOperation<Stat<TNumber>>
     where TNumber : INumberBase<TNumber>

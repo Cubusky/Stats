@@ -19,7 +19,6 @@ public enum IncreaseMaxRecovery
 }
 
 /// <summary>Increases a stat's maximum and optionally increases its current value by the same amount.</summary>
-/// <typeparam name="TNumber">The numeric type used by the stat.</typeparam>
 /// <param name="Value">The positive amount to add to the maximum.</param>
 /// <param name="Recovery">Whether- and how to recover the current value.</param>
 public readonly record struct IncreaseMax<TNumber>(TNumber Value, IncreaseMaxRecovery Recovery = IncreaseMaxRecovery.None) : IOperation<Stat<TNumber>>
