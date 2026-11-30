@@ -5,7 +5,7 @@ using Cubusky.BuildingBlocks.Collections;
 
 namespace Cubusky.Stats;
 
-/// <summary>An observable stat that can perform operations.</summary>
+/// <inheritdoc cref="Stat{TValue}"/>
 public interface IStat<TValue> : IOperator<Stat<TValue>>, IAutoObject<Stat<TValue>.Binding>, IDisposable
 {
     /// <summary>Gets the current value.</summary>
@@ -15,7 +15,7 @@ public interface IStat<TValue> : IOperator<Stat<TValue>>, IAutoObject<Stat<TValu
     OperationMap OperationMap { get; }
 }
 
-/// <inheritdoc cref="IStat{TValue}"/>
+/// <summary>An observable stat that can perform operations.</summary>
 public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IPerform<Stat<TValue>.SyncValueOp>, IAutoObject<Stat<TValue>.Binding>, IDisposable
 {
     /// <summary>Creates a stat initialized with <paramref name="value"/>.</summary>

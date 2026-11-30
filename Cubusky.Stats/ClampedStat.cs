@@ -4,7 +4,7 @@ using Cubusky.BuildingBlocks;
 
 namespace Cubusky.Stats;
 
-/// <inheritdoc />
+/// <inheritdoc cref="ClampedStat{TValue}" />
 public interface IClampedStat<TValue> : IStat<TValue>, IOperator<ClampedStat<TValue>>, IAutoObject<ClampedStat<TValue>.Binding>, IDisposable
 {
     /// <summary>Gets the inclusive lower bound.</summary>
@@ -27,7 +27,7 @@ public interface IClampedStat<TValue> : IStat<TValue>, IOperator<ClampedStat<TVa
     new ClampedStat<TValue>.Binding Bind();
 }
 
-/// <inheritdoc />
+/// <summary>An observable stat clamped to a min and a max that can perform operations.</summary>
 public class ClampedStat<TValue> : Stat<TValue>, IClampedStat<TValue>, IPerform<ClampedStat<TValue>.SetMinOp>, IPerform<ClampedStat<TValue>.SetMaxOp>, IPerform<ClampedStat<TValue>.SyncMinOp>, IPerform<ClampedStat<TValue>.SyncMaxOp>, IPerform<ClampedStat<TValue>.SyncIsMinOp>, IPerform<ClampedStat<TValue>.SyncIsMaxOp>, IAutoObject<ClampedStat<TValue>.Binding>, IDisposable
 {
     /// <summary>Initializes a stat with an initial value and explicit bounds.</summary>
