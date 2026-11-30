@@ -6,7 +6,7 @@ public partial interface ILevel<TInteger>
     where TInteger : IBinaryInteger<TInteger>;
 
 [Stat]
-public partial class Level<TInteger>(TInteger value, TInteger min, TInteger max, Comparer<TInteger>? comparer = null) : Stat<TInteger>(value, min, max, comparer)
+public partial class Level<TInteger>(TInteger value, TInteger min, TInteger max, Comparer<TInteger>? comparer = null) : ClampedStat<TInteger>(value, min, max, comparer)
     where TInteger : IBinaryInteger<TInteger>
 {
     public Level(TInteger value, TInteger max, Comparer<TInteger>? comparer = null)

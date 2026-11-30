@@ -1,6 +1,6 @@
 ﻿namespace Cubusky.Stats.Tests;
 
-public class InitializerTest
+public sealed class InitializerTest
 {
     private static bool _initialized = false;
 

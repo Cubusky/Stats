@@ -28,7 +28,7 @@ internal readonly record struct StatToGenerate(string Namespace, string ClassNam
         throw new InvalidOperationException($"Cannot generate a stat for a type that does not inherit from {nameof(Stat<>)}<TValue> or has the {nameof(StatAttribute)}");
     }
 
-    private static bool IsStatType(INamedTypeSymbol type) => type.OriginalDefinition is { Name: nameof(Stat<>), Arity: 1 } definition && definition.ContainingNamespace.ToDisplayString() == StatsNamespace;
+    private static bool IsStatType(INamedTypeSymbol type) => type.OriginalDefinition is { Name: nameof(Stat<>), Arity: 1 } or { Name: nameof(ClampedStat<>), Arity: 1 } && type.OriginalDefinition.ContainingNamespace.ToDisplayString() == StatsNamespace;
 
     private static bool IsStatAttribute(AttributeData attributeData) => attributeData.AttributeClass is { Name: nameof(StatAttribute) } attributeClass && attributeClass.ContainingNamespace.ToDisplayString() == StatsNamespace;
 }

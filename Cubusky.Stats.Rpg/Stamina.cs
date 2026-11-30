@@ -7,7 +7,7 @@ public partial interface IStamina<TNumber>
     where TNumber : INumberBase<TNumber>;
 
 [Stat]
-public partial class Stamina<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : Stat<TNumber>(value, min, max, comparer), IPerform<Stamina<TNumber>.SyncIsExhaustedOp>
+public partial class Stamina<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : ClampedStat<TNumber>(value, min, max, comparer), IPerform<Stamina<TNumber>.SyncIsExhaustedOp>
     where TNumber : INumberBase<TNumber>
 {
     public Stamina(TNumber value, TNumber max, Comparer<TNumber>? comparer = null)
@@ -18,7 +18,7 @@ public partial class Stamina<TNumber>(TNumber value, TNumber min, TNumber max, C
 
     public static implicit operator Stamina<TNumber>(TNumber value) => new(value);
 
-    public bool IsExhausted => TNumber.IsZero(_value!) || TNumber.IsNegative(_value!);
+    public bool IsExhausted => TNumber.IsZero(_value) || TNumber.IsNegative(_value);
 
     protected readonly record struct IsExhaustedBroadcast(TNumber Value);
 
@@ -30,15 +30,15 @@ public partial class Stamina<TNumber>(TNumber value, TNumber min, TNumber max, C
 
         if (IsExhausted)
         {
-            Subject.Broadcast(new IsExhaustedBroadcast(_value!));
+            Subject.Broadcast(new IsExhaustedBroadcast(_value));
         }
     }
 
     void IPerform<SyncIsExhaustedOp>.Perform(in SyncIsExhaustedOp op)
     {
-        if (op.Condition(_value!))
+        if (op.Condition(_value))
         {
-            op.Callback(_value!);
+            op.Callback(_value);
         }
     }
 

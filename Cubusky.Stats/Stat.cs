@@ -5,110 +5,71 @@ using Cubusky.BuildingBlocks.Collections;
 
 namespace Cubusky.Stats;
 
+/// <summary>An observable stat that can perform operations.</summary>
 public interface IStat<TValue> : IOperator<Stat<TValue>>, IAutoObject<Stat<TValue>.Binding>, IDisposable
 {
-    TValue? Value { get; }
-    TValue? Min { get; }
-    TValue? Max { get; }
-    IComparer<TValue> Comparer { get; }
+    /// <summary>Gets the current value.</summary>
+    TValue Value { get; }
+
+    /// <summary>Gets the operation map used to resolve operations for this stat.</summary>
     OperationMap OperationMap { get; }
 }
 
-public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IPerform<Stat<TValue>.SetMinOp>, IPerform<Stat<TValue>.SetMaxOp>, IPerform<Stat<TValue>.SyncValueOp>, IPerform<Stat<TValue>.SyncMinOp>, IPerform<Stat<TValue>.SyncMaxOp>, IPerform<Stat<TValue>.SyncIsMinOp>, IPerform<Stat<TValue>.SyncIsMaxOp>, IAutoObject<Stat<TValue>.Binding>, IDisposable
+/// <inheritdoc cref="IStat{TValue}"/>
+public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IPerform<Stat<TValue>.SyncValueOp>, IAutoObject<Stat<TValue>.Binding>, IDisposable
 {
+    /// <summary>Creates a stat initialized with <paramref name="value"/>.</summary>
+    /// <param name="value">The initial value.</param>
+    /// <returns>A stat initialized with the supplied value.</returns>
     public static implicit operator Stat<TValue>(TValue value) => new(value);
 
-    public Stat(TValue? value, IComparer<TValue>? comparer = null)
-        : this(value, value, comparer) { }
-
-    public Stat(TValue? value, TValue? max, IComparer<TValue>? comparer = null)
-        : this(value, default, max, comparer) { }
-
-    public Stat(TValue? value, TValue? min, TValue? max, IComparer<TValue>? comparer = null)
+    /// <summary>Initializes a stat with an initial value.</summary>
+    /// <param name="value">The initial value.</param>
+    public Stat(TValue value)
     {
-        Comparer = comparer ?? Comparer<TValue>.Default;
-
-        if (Comparer.Compare(value!, min!) < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(value), value, $"Value {value} cannot be less than min value {min} on {GetType()} initialization.");
-        }
-
-        if (Comparer.Compare(value!, max!) > 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(value), value, $"Value {value} cannot be greater than max value {max} on {GetType()} initialization.");
-        }
-
-        if (Comparer.Compare(min!, max!) > 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(min), min, $"Min value {min} cannot be greater than max value {max} on {GetType()} initialization.");
-        }
-
         Subject = new(this);
         _value = value;
-        _min = min;
-        _max = max;
     }
 
     #region Values
     private bool _isDisposed;
+
+    /// <summary>Gets the synchronization subject that receives broadcasts.</summary>
     protected internal SyncSubject Subject { get; }
 
-    protected TValue? _value;
-    public TValue? Value
+    /// <inheritdoc cref="Value" />
+    protected TValue _value;
+
+    /// <inheritdoc />
+    public TValue Value
     {
         get => _value;
         set => Subject.Perform(new SetValueOp(value));
     }
 
-    protected TValue? _min;
-    public TValue? Min
-    {
-        get => _min;
-        set => Subject.Perform(new SetMinOp(value));
-    }
-
-    protected TValue? _max;
-    public TValue? Max
-    {
-        get => _max;
-        set => Subject.Perform(new SetMaxOp(value));
-    }
-
-    public IComparer<TValue> Comparer { get; }
+    /// <inheritdoc />
     public OperationMap OperationMap { get; } = new();
     #endregion
 
     #region Operations
-    protected readonly record struct SetValueOp(TValue? Value);
+    /// <summary>Represents an internal request to set the current value.</summary>
+    protected readonly record struct SetValueOp(TValue Value);
 
-    protected readonly record struct SetMinOp(TValue? Value);
-
-    protected readonly record struct SetMaxOp(TValue? Value);
-
-    private readonly record struct SyncValueOp(Action<TValue?> Callback, Func<TValue?, bool> Condition);
-
-    private readonly record struct SyncMinOp(Action<TValue?> Callback, Func<TValue?, bool> Condition);
-
-    private readonly record struct SyncMaxOp(Action<TValue?> Callback, Func<TValue?, bool> Condition);
-
-    private readonly record struct SyncIsMinOp(Action<TValue?> Callback, Func<TValue?, bool> Condition);
-
-    private readonly record struct SyncIsMaxOp(Action<TValue?> Callback, Func<TValue?, bool> Condition);
+    private readonly record struct SyncValueOp(Action<TValue> Callback, Func<TValue, bool> Condition);
     #endregion
 
     #region Broadcast
-    private readonly record struct ValueBroadcast(TValue? Value);
-
-    private readonly record struct MinBroadcast(TValue? Value);
-
-    private readonly record struct MaxBroadcast(TValue? Value);
-
-    private readonly record struct IsMinBroadcast(TValue? Value);
-
-    private readonly record struct IsMaxBroadcast(TValue? Value);
+    private readonly record struct ValueBroadcast(TValue Value);
     #endregion
 
     #region Perform
+    /// <summary>Resolves and invokes the callback registered for an operation.</summary>
+    /// <typeparam name="TConformance">The type the operation targets.</typeparam>
+    /// <typeparam name="TOperation">The operation type.</typeparam>
+    /// <typeparam name="TBroadcaster">The broadcaster type supplied to the callback.</typeparam>
+    /// <param name="owner">The object targeted by the operation.</param>
+    /// <param name="operation">The operation to execute.</param>
+    /// <param name="broadcaster">The broadcaster used to publish the operation.</param>
     internal protected void Perform<TConformance, TOperation, TBroadcaster>(in TConformance owner, in TOperation operation, in TBroadcaster broadcaster)
         where TConformance : class
         where TOperation : struct, IOperation<TConformance>
@@ -123,61 +84,10 @@ public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IP
 
     void IPerform<SetValueOp>.Perform(in SetValueOp op) => Perform(op);
 
+    /// <summary>Sets and broadcasts the value.</summary>
     protected virtual void Perform(in SetValueOp op)
     {
-        var clamped = Comparer.Clamp(op.Value, Min, Max);
-        if (Comparer.Equals(_value, clamped))
-        {
-            return;
-        }
-
-        Subject.Broadcast(new ValueBroadcast(_value = clamped));
-
-        if (Comparer.Equals(_value, Min))
-        {
-            Subject.Broadcast(new IsMinBroadcast(_value));
-        }
-
-        if (Comparer.Equals(_value, Max))
-        {
-            Subject.Broadcast(new IsMaxBroadcast(_value));
-        }
-    }
-
-    void IPerform<SetMinOp>.Perform(in SetMinOp op) => Perform(op);
-
-    protected virtual void Perform(in SetMinOp op)
-    {
-        var min = Comparer.Min(op.Value, Max);
-        if (Comparer.Equals(_min, min))
-        {
-            return;
-        }
-
-        Subject.Broadcast(new MinBroadcast(_min = min));
-
-        if (Comparer.Compare(_value, _min) < 0)
-        {
-            Subject.Perform(new SetValueOp(_min));
-        }
-    }
-
-    void IPerform<SetMaxOp>.Perform(in SetMaxOp op) => Perform(op);
-
-    protected virtual void Perform(in SetMaxOp op)
-    {
-        var max = Comparer.Max(op.Value, Min);
-        if (Comparer.Equals(_max, max))
-        {
-            return;
-        }
-
-        Subject.Broadcast(new MaxBroadcast(_max = max));
-
-        if (Comparer.Compare(_value, _max) > 0)
-        {
-            Subject.Perform(new SetValueOp(_max));
-        }
+        Subject.Broadcast(new ValueBroadcast(_value = op.Value));
     }
 
     // ZA0504 false positive: the Sync*Op types are readonly record structs, so no defensive copy occurs.
@@ -190,65 +100,44 @@ public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IP
             op.Callback(_value);
         }
     }
-
-    void IPerform<SyncMinOp>.Perform(in SyncMinOp op)
-    {
-        if (op.Condition(_min))
-        {
-            op.Callback(_min);
-        }
-    }
-
-    void IPerform<SyncMaxOp>.Perform(in SyncMaxOp op)
-    {
-        if (op.Condition(_max))
-        {
-            op.Callback(_max);
-        }
-    }
-
-    void IPerform<SyncIsMinOp>.Perform(in SyncIsMinOp op)
-    {
-        if (op.Condition(_min))
-        {
-            op.Callback(_min);
-        }
-    }
-
-    void IPerform<SyncIsMaxOp>.Perform(in SyncIsMaxOp op)
-    {
-        if (op.Condition(_max))
-        {
-            op.Callback(_max);
-        }
-    }
 #pragma warning restore ZA0504
 
     #endregion
 
     #region Broadcaster
+    /// <summary>Broadcasts operations performed on this stat.</summary>
     public class Broadcaster
     {
+        /// <summary>Gets the synchronization subject that sends broadcasts.</summary>
         protected internal SyncSubject Subject { get; }
 
+        /// <summary>Initializes a broadcaster for a synchronization subject.</summary>
+        /// <param name="subject">The subject that sends broadcasts.</param>
         protected internal Broadcaster(SyncSubject subject) => Subject = subject;
 
+        /// <summary>Broadcasts an operation to bindings listening to this stat.</summary>
+        /// <typeparam name="TOperation">An operation targeting this stat type.</typeparam>
+        /// <param name="operation">The operation to broadcast.</param>
         public void Broadcast<TOperation>(in TOperation operation)
             where TOperation : struct, IOperation<Stat<TValue>> => Subject.Broadcast(in operation);
     }
     #endregion
 
     #region Binding
+    /// <inheritdoc />
     public Binding Bind() => new(Subject);
 
+    /// <inheritdoc />
     public void ClearBindings() => Subject.ClearBindings();
 
+    /// <inheritdoc />
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
+    /// <inheritdoc cref="Dispose()" />
     protected virtual void Dispose(bool disposing)
     {
         if (!_isDisposed)
@@ -262,11 +151,18 @@ public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IP
         }
     }
 
+    /// <summary>Registers callbacks for stat changes and operations.</summary>
     public class Binding : SyncBinding
     {
+        /// <summary>Initializes a binding for a synchronization subject.</summary>
+        /// <param name="subject">The subject to observe.</param>
         protected internal Binding(ISyncSubject subject)
             : base(subject) { }
 
+        /// <summary>Invokes a callback immediately with the current value and again when the value changes.</summary>
+        /// <param name="callback">The callback receiving the current or updated value.</param>
+        /// <param name="condition">An optional predicate that must return <see langword="true"/> for the callback to run.</param>
+        /// <returns>This binding, for chaining additional registrations.</returns>
         public Binding OnValue(Action<TValue?> callback, Func<TValue?, bool>? condition = null)
         {
             AddCallback(
@@ -286,82 +182,11 @@ public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IP
             bool predicate(TValue? value) => condition?.Invoke(value) ?? true;
         }
 
-        public Binding OnMin(Action<TValue?> callback, Func<TValue?, bool>? condition = null)
-        {
-            AddCallback(
-                delegate(in MinBroadcast broadcast)
-                {
-                    callback(broadcast.Value);
-                },
-                delegate(in MinBroadcast broadcast)
-                {
-                    return predicate(broadcast.Value);
-                }
-            );
-
-            _subject!.Perform(new SyncMinOp(callback, predicate));
-            return this;
-
-            bool predicate(TValue? value) => condition?.Invoke(value) ?? true;
-        }
-
-        public Binding OnMax(Action<TValue?> callback, Func<TValue?, bool>? condition = null)
-        {
-            AddCallback(
-                delegate(in MaxBroadcast broadcast)
-                {
-                    callback(broadcast.Value);
-                },
-                delegate(in MaxBroadcast broadcast)
-                {
-                    return predicate(broadcast.Value);
-                }
-            );
-
-            _subject!.Perform(new SyncMaxOp(callback, predicate));
-            return this;
-
-            bool predicate(TValue? value) => condition?.Invoke(value) ?? true;
-        }
-
-        public Binding OnIsMin(Action<TValue?> callback, Func<TValue?, bool>? condition = null)
-        {
-            AddCallback(
-                delegate(in IsMinBroadcast broadcast)
-                {
-                    callback(broadcast.Value);
-                },
-                delegate(in IsMinBroadcast broadcast)
-                {
-                    return predicate(broadcast.Value);
-                }
-            );
-
-            _subject!.Perform(new SyncIsMinOp(callback, predicate));
-            return this;
-
-            bool predicate(TValue? value) => condition?.Invoke(value) ?? true;
-        }
-
-        public Binding OnIsMax(Action<TValue?> callback, Func<TValue?, bool>? condition = null)
-        {
-            AddCallback(
-                delegate(in IsMaxBroadcast broadcast)
-                {
-                    callback(broadcast.Value);
-                },
-                delegate(in IsMaxBroadcast broadcast)
-                {
-                    return predicate(broadcast.Value);
-                }
-            );
-
-            _subject!.Perform(new SyncIsMaxOp(callback, predicate));
-            return this;
-
-            bool predicate(TValue? value) => condition?.Invoke(value) ?? true;
-        }
-
+        /// <summary>Registers a callback for operations targeting this stat.</summary>
+        /// <typeparam name="TOperation">The operation type to observe.</typeparam>
+        /// <param name="callback">The callback invoked when a matching operation is broadcast.</param>
+        /// <param name="condition">An optional predicate that determines whether the callback runs.</param>
+        /// <returns>This binding, for chaining additional registrations.</returns>
         public Binding On<TOperation>(Callback<TOperation> callback, Condition<TOperation>? condition = null)
             where TOperation : struct, IOperation<Stat<TValue>>
         {
@@ -370,48 +195,4 @@ public class Stat<TValue> : IStat<TValue>, IPerform<Stat<TValue>.SetValueOp>, IP
         }
     }
     #endregion
-}
-
-internal static class ComparerExtensions
-{
-    public static bool Equals<TValue>(this IComparer<TValue> comparer, TValue? a, TValue? b) => comparer.Compare(a!, b!) == 0;
-
-    public static TValue? Min<TValue>(this IComparer<TValue> comparer, TValue? a, TValue? b) => comparer.Compare(a!, b!) < 0 ? a : b;
-
-    public static TValue? Max<TValue>(this IComparer<TValue> comparer, TValue? a, TValue? b) => comparer.Compare(a!, b!) > 0 ? a : b;
-
-    public static TValue? Clamp<TValue>(this IComparer<TValue> comparer, TValue? value, TValue? min, TValue? max) => comparer.Min(comparer.Max(value, min), max);
-}
-
-public static class StatExtensions
-{
-    extension<TValue>(IStat<TValue?> stat)
-    {
-        public bool IsMin => stat.Comparer.Equals(stat.Value, stat.Min);
-        public bool IsMax => stat.Comparer.Equals(stat.Value, stat.Max);
-    }
-
-    extension<TValue>(Stat<TValue> stat)
-    {
-        public bool TrySet(TValue? value, out TValue? oldValue)
-        {
-            oldValue = stat.Value;
-            stat.Value = value;
-            return !stat.Comparer.Equals(oldValue, value);
-        }
-
-        public bool TrySetMin(TValue? min, out TValue? oldMin)
-        {
-            oldMin = stat.Min;
-            stat.Min = min;
-            return !stat.Comparer.Equals(oldMin, min);
-        }
-
-        public bool TrySetMax(TValue? max, out TValue? oldMax)
-        {
-            oldMax = stat.Max;
-            stat.Max = max;
-            return !stat.Comparer.Equals(oldMax, max);
-        }
-    }
 }

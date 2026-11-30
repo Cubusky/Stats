@@ -6,7 +6,7 @@ public partial interface ICurrency<TNumber>
     where TNumber : INumberBase<TNumber>;
 
 [Stat]
-public partial class Currency<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : Stat<TNumber>(value, min, max, comparer)
+public partial class Currency<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : ClampedStat<TNumber>(value, min, max, comparer)
     where TNumber : INumberBase<TNumber>
 {
     public Currency(TNumber value, TNumber max, Comparer<TNumber>? comparer = null)

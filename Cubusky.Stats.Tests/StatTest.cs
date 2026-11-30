@@ -4,7 +4,8 @@ using Microsoft.CodeAnalysis;
 
 namespace Cubusky.Stats.Tests;
 
-public class StatTests
+[Collection(OperationCollection.Name)]
+public sealed class StatTest
 {
     [Fact]
     public void ImplicitConversionFromValueCompiles()
@@ -23,20 +24,16 @@ public class StatTests
         diagnostics.ShouldBeEmpty();
     }
 
-    [Theory]
-    [InlineData(nameof(IStat<>.Value))]
-    [InlineData(nameof(IStat<>.Min))]
-    [InlineData(nameof(IStat<>.Max))]
-    public void AssigningInterfacePropertyReportsReadOnlyDiagnostic(string propertyName)
+    [Fact]
+    public void AssigningIStatPropertyReportsReadOnlyDiagnostic()
     {
         var diagnostics = CompilationHelpers
             .GetDiagnostics(
-                $"""
+                """
                 using Cubusky.Stats;
-
                 Stat<int> stat = 5;
                 IStat<int> istat = stat;
-                istat.{propertyName} = 10;
+                istat.Value = 10;
                 """,
                 typeof(Stat<>),
                 typeof(IStat<>),
@@ -47,7 +44,35 @@ public class StatTests
             .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Warning or DiagnosticSeverity.Error);
 
         diagnostics.Select(static diagnostic => diagnostic.Id).ShouldBe(["CS0200"]);
-        diagnostics.Single().GetMessage().ShouldContain($"IStat<int>.{propertyName}");
+        diagnostics.Single().GetMessage().ShouldContain("IStat<int>.Value");
+    }
+
+    [Fact]
+    public void AssigningIClampedStatPropertyReportsReadOnlyDiagnostic()
+    {
+        var diagnostics = CompilationHelpers
+            .GetDiagnostics(
+                $"""
+                using Cubusky.Stats;
+
+                ClampedStat<int> stat = new ClampedStat<int>(0, -10, 10);
+                IClampedStat<int> istat = stat;
+                istat.Min = -20;
+                istat.Max = 20;
+                """,
+                typeof(Stat<>),
+                typeof(IStat<>),
+                typeof(ClampedStat<>),
+                typeof(IClampedStat<>),
+                typeof(BuildingBlocks.IOperator<>),
+                typeof(Chickensoft.Sync.Primitives.IAutoObject<>),
+                typeof(Chickensoft.Sync.IPerform<>)
+            )
+            .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Warning or DiagnosticSeverity.Error);
+
+        diagnostics.Select(static diagnostic => diagnostic.Id).ShouldBe(["CS0200", "CS0200"]);
+        diagnostics.ElementAt(0).GetMessage().ShouldContain($"IClampedStat<int>.Min");
+        diagnostics.ElementAt(1).GetMessage().ShouldContain($"IClampedStat<int>.Max");
     }
 
     [Theory]
@@ -56,7 +81,7 @@ public class StatTests
     [InlineData(-20, -10)]
     public void SettingValueClampsToConfiguredBounds(int value, int expectedValue)
     {
-        var stat = new Stat<int>(0, -10, 10) { Value = value };
+        var stat = new ClampedStat<int>(0, -10, 10) { Value = value };
         stat.Value.ShouldBe(expectedValue);
     }
 
@@ -65,7 +90,7 @@ public class StatTests
     [InlineData(20, 10, 10)]
     public void SettingMinClampsToMaxAndKeepsValueInRange(int min, int expectedMin, int expectedValue)
     {
-        var stat = new Stat<int>(0, -10, 10) { Min = min };
+        var stat = new ClampedStat<int>(0, -10, 10) { Min = min };
         stat.Min.ShouldBe(expectedMin);
         stat.Value.ShouldBe(expectedValue);
     }
@@ -75,7 +100,7 @@ public class StatTests
     [InlineData(-20, -10, -10)]
     public void SettingMaxClampsToMinAndKeepsValueInRange(int max, int expectedMax, int expectedValue)
     {
-        var stat = new Stat<int>(0, -10, 10) { Max = max };
+        var stat = new ClampedStat<int>(0, -10, 10) { Max = max };
         stat.Max.ShouldBe(expectedMax);
         stat.Value.ShouldBe(expectedValue);
     }
@@ -85,11 +110,11 @@ public class StatTests
     {
         bool increaseMaxCallbackCalled = false;
 
-        var stat = new Stat<int>(0, -10, 10);
+        var stat = new ClampedStat<int>(0, -10, 10);
         stat.Perform(new IncreaseMax<int>(5));
         increaseMaxCallbackCalled.ShouldBeFalse();
 
-        stat.OperationMap.Set<Stat<int>, IncreaseMax<int>, Stat<int>.Broadcaster>(
+        stat.OperationMap.Set<ClampedStat<int>, IncreaseMax<int>, ClampedStat<int>.Broadcaster>(
             (stat, in operation, broadcaster) =>
             {
                 increaseMaxCallbackCalled = true;

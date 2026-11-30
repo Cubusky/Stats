@@ -7,7 +7,7 @@ public partial interface IManaPoints<TNumber>
     where TNumber : INumberBase<TNumber>;
 
 [Stat]
-public partial class ManaPoints<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : Stat<TNumber>(value, min, max, comparer), IPerform<ManaPoints<TNumber>.SyncIsDepletedOp>
+public partial class ManaPoints<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : ClampedStat<TNumber>(value, min, max, comparer), IPerform<ManaPoints<TNumber>.SyncIsDepletedOp>
     where TNumber : INumberBase<TNumber>
 {
     public ManaPoints(TNumber value, TNumber max, Comparer<TNumber>? comparer = null)
@@ -18,7 +18,7 @@ public partial class ManaPoints<TNumber>(TNumber value, TNumber min, TNumber max
 
     public static implicit operator ManaPoints<TNumber>(TNumber value) => new(value);
 
-    public bool IsDepleted => TNumber.IsZero(_value!) || TNumber.IsNegative(_value!);
+    public bool IsDepleted => TNumber.IsZero(_value) || TNumber.IsNegative(_value);
 
     protected readonly record struct IsDepletedBroadcast(TNumber Value);
 
@@ -30,15 +30,15 @@ public partial class ManaPoints<TNumber>(TNumber value, TNumber min, TNumber max
 
         if (IsDepleted)
         {
-            Subject.Broadcast(new IsDepletedBroadcast(_value!));
+            Subject.Broadcast(new IsDepletedBroadcast(_value));
         }
     }
 
     void IPerform<SyncIsDepletedOp>.Perform(in SyncIsDepletedOp op)
     {
-        if (op.Condition(_value!))
+        if (op.Condition(_value))
         {
-            op.Callback(_value!);
+            op.Callback(_value);
         }
     }
 

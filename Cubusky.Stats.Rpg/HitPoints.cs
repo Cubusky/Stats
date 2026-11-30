@@ -7,7 +7,7 @@ public partial interface IHitPoints<TNumber>
     where TNumber : INumberBase<TNumber>;
 
 [Stat]
-public partial class HitPoints<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : Stat<TNumber>(value, min, max, comparer), IPerform<HitPoints<TNumber>.SyncIsDeadOp>
+public partial class HitPoints<TNumber>(TNumber value, TNumber min, TNumber max, Comparer<TNumber>? comparer = null) : ClampedStat<TNumber>(value, min, max, comparer), IPerform<HitPoints<TNumber>.SyncIsDeadOp>
     where TNumber : INumberBase<TNumber>
 {
     public HitPoints(TNumber value, TNumber max, Comparer<TNumber>? comparer = null)
@@ -18,7 +18,7 @@ public partial class HitPoints<TNumber>(TNumber value, TNumber min, TNumber max,
 
     public static implicit operator HitPoints<TNumber>(TNumber value) => new(value);
 
-    public bool IsDead => TNumber.IsZero(_value!) || TNumber.IsNegative(_value!);
+    public bool IsDead => TNumber.IsZero(_value) || TNumber.IsNegative(_value);
 
     protected readonly record struct IsDeadBroadcast(TNumber Value);
 
@@ -30,15 +30,15 @@ public partial class HitPoints<TNumber>(TNumber value, TNumber min, TNumber max,
 
         if (IsDead)
         {
-            Subject.Broadcast(new IsDeadBroadcast(_value!));
+            Subject.Broadcast(new IsDeadBroadcast(_value));
         }
     }
 
     void IPerform<SyncIsDeadOp>.Perform(in SyncIsDeadOp op)
     {
-        if (op.Condition(_value!))
+        if (op.Condition(_value))
         {
-            op.Callback(_value!);
+            op.Callback(_value);
         }
     }
 
