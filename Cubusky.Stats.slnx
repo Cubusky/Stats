@@ -11,6 +11,7 @@
   <Project Path="Cubusky.Stats.FireEmblem/Cubusky.Stats.FireEmblem.csproj" Id="c5712d43-6644-4315-a3af-00c72f9ce8da" />
   <Project Path="Cubusky.Stats.Generators.Tests/Cubusky.Stats.Generators.Tests.csproj" />
   <Project Path="Cubusky.Stats.Generators/Cubusky.Stats.Generators.csproj" Id="792a0462-44e5-4a1c-9085-38adf54f76d1" />
+  <Project Path="Cubusky.Stats.Rpg.Tests/Cubusky.Stats.Rpg.Tests.csproj" Id="f34822eb-b197-449b-9400-ba1deb7e43f6" />
   <Project Path="Cubusky.Stats.Rpg/Cubusky.Stats.Rpg.csproj" Id="28decfbf-dd44-4a53-923d-097b3dabc0a9" />
   <Project Path="Cubusky.Stats.Tests/Cubusky.Stats.Tests.csproj" Id="a7b28d16-0563-4cd0-9aed-52f565dd6f8d" />
   <Project Path="Cubusky.Stats/Cubusky.Stats.csproj" Id="c4d7abbe-a9b6-48a8-8baa-25b8111d7235" />
