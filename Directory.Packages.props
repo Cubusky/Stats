@@ -7,7 +7,7 @@
     <!-- Libraries & Extensions -->
     <PackageVersion Include="Basic.Reference.Assemblies.Net100" Version="1.8.15" />
     <PackageVersion Include="Chickensoft.Sync" Version="3.0.1" />
-    <PackageVersion Include="Cubusky.BuildingBlocks" Version="0.1.0" />
+    <PackageVersion Include="Cubusky.BuildingBlocks" Version="1.0.0" />
     <PackageVersion Include="IsExternalInit" Version="1.0.3" />
     <!-- Source Generators -->
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" />
@@ -15,11 +15,11 @@
     <!-- Analyzers -->
     <PackageVersion Include="ZeroAlloc.Analyzers" Version="1.13.2" />
     <!-- Testing -->
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <!-- Project Reference Packages -->
     <PackageVersion Include="Cubusky.Stats" Version="0.0.0-devbuild" />
     <PackageVersion Include="Cubusky.Stats.Generators" Version="0.0.0-devbuild" />
