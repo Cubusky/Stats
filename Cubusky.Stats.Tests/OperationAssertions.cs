@@ -1,6 +1,5 @@
 using Chickensoft.Sync;
 using Cubusky.BuildingBlocks;
-using Shouldly;
 
 namespace Cubusky.Stats.Testing;
 
@@ -14,13 +13,10 @@ public static class OperationAssertions
         where TOperation : struct, IOperation<TStat>
     {
         var broadcasts = new List<TOperation>();
-        using var binding = subscribe(
-            stat,
-            (in broadcast) =>
-            {
-                broadcasts.Add(broadcast);
-            }
-        );
+        using var binding = subscribe(stat, (in broadcast) =>
+        {
+            broadcasts.Add(broadcast);
+        });
 
         stat.Perform(operation);
 
