@@ -1,0 +1,77 @@
+name: "Build and Publish Packages"
+description: "Builds packages against a local feed, then publishes them all to NuGet"
+inputs:
+  projects:
+    description: "Project names, one per line, ordered from least-dependent to most-dependent"
+    required: true
+  NUGET_USER:
+    description: "Username for NuGet"
+    required: true
+outputs:
+  packages:
+    description: "Newline-separated absolute package paths, suitable for a Bash array of release assets"
+    value: ${{ steps.build.outputs.packages }}
+runs:
+  using: "composite"
+  steps:
+    - name: 📦 Build and stage packages
+      id: build
+      shell: bash
+      env:
+        PROJECTS: ${{ inputs.projects }}
+      run: |
+        feed=$(mktemp -d "$RUNNER_TEMP/release-packages.XXXXXX")
+        packages=()
+        while IFS= read -r project; do
+          project="${project%$'\r'}"
+          if [ -z "$project" ]; then
+            continue
+          fi
+          if [[ ! "$project" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [ ! -f "$project/$project.csproj" ]; then
+            echo "::error::Invalid project name or missing project file: $project"
+            exit 1
+          fi
+
+          dotnet build "$project/$project.csproj" -c Release "-p:RestoreAdditionalProjectSources=$feed"
+          mapfile -t built < <(find "./$project/nupkg" -maxdepth 1 -name "*.nupkg" -type f)
+          if [ "${#built[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one NuGet package for $project, found ${#built[@]}."
+            exit 1
+          fi
+          package="$feed/$(basename "${built[0]}")"
+          if [ -e "$package" ]; then
+            echo "::error::Duplicate release package: $package"
+            exit 1
+          fi
+          cp "${built[0]}" "$package"
+          packages+=("$package")
+          echo "Staged package: $package"
+        done <<< "$PROJECTS"
+
+        if [ "${#packages[@]}" -eq 0 ]; then
+          echo "::error::At least one project is required."
+          exit 1
+        fi
+        {
+          echo 'packages<<RELEASE_PACKAGES'
+          printf '%s\n' "${packages[@]}"
+          echo 'RELEASE_PACKAGES'
+        } >> "$GITHUB_OUTPUT"
+
+    - name: 🔑 Get NuGet Key
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ inputs.NUGET_USER }}
+
+    - name: 🛜 Publish packages to NuGet
+      shell: bash
+      env:
+        PACKAGES: ${{ steps.build.outputs.packages }}
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+      run: |
+        while IFS= read -r package; do
+          dotnet nuget push "$package" \
+            --api-key "$NUGET_API_KEY" \
+            --source "https://api.nuget.org/v3/index.json" --skip-duplicate
+        done <<< "$PACKAGES"

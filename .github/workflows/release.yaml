@@ -71,35 +71,23 @@ jobs:
           regex: false
           include: "{**/*.csproj,Directory.Packages.props}"
 
-      # Publish all the packages to NuGet ordered from least-dependent to most-dependent.
-      - name: 📦 Publish Stats
-        id: stats
-        uses: ./.github/actions/publish_package
+      - name: 📦 Build and Publish Packages
+        id: packages
+        uses: ./.github/actions/publish_packages
         with:
-          project: "Cubusky.Stats"
-          NUGET_USER: ${{ secrets.NUGET_USER }}
-
-      - name: 📦 Publish Stats.Generators
-        id: generators
-        uses: ./.github/actions/publish_package
-        with:
-          project: "Cubusky.Stats.Generators"
-          NUGET_USER: ${{ secrets.NUGET_USER }}
-
-      - name: 📦 Publish Stats.Rpg
-        id: rpg
-        uses: ./.github/actions/publish_package
-        with:
-          project: "Cubusky.Stats.Rpg"
+          # Ordered from least-dependent to most-dependent.
+          projects: |
+            Cubusky.Stats
+            Cubusky.Stats.Generators
+            Cubusky.Stats.Rpg
           NUGET_USER: ${{ secrets.NUGET_USER }}
 
       # Create a release for GitHub.
       - name: ✨ Create Release
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PACKAGES: ${{ steps.packages.outputs.packages }}
         run: |
           version="${{ steps.next-version.outputs.version }}"
-          gh release create --title "v$version" --generate-notes "$version" \
-            "${{ steps.stats.outputs.package }}" \
-            "${{ steps.generators.outputs.package }}" \
-            "${{ steps.rpg.outputs.package }}"
+          mapfile -t packages <<< "$PACKAGES"
+          gh release create --title "v$version" --generate-notes "$version" "${packages[@]}"
