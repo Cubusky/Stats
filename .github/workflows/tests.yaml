@@ -37,14 +37,21 @@ jobs:
       - name: 📦 Restore Dependencies
         run: dotnet restore
 
+      - name: 🔧 Restore Tools
+        run: dotnet tool restore
+
       - name: 🦺 Build Projects
         run: dotnet build --no-restore
 
       - parallel:
+        - name: 🧪 Run Stats Tests
+          working-directory: Cubusky.Stats.Tests
+          run: dotnet test --no-build --verbosity normal
+
         - name: 🧪 Run Stats.Generators Tests
           working-directory: Cubusky.Stats.Generators.Tests
           run: dotnet test --no-build --verbosity normal
 
-        - name: 🧪 Run Stats Tests
-          working-directory: Cubusky.Stats.Tests
+        - name: 🧪 Run Stats.Rpg Tests
+          working-directory: Cubusky.Stats.Rpg.Tests
           run: dotnet test --no-build --verbosity normal
