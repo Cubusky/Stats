@@ -42,7 +42,7 @@
   </PropertyGroup>
 
   <Target Name="FormatGeneratedReadme" AfterTargets="DefaultDocumentation" Condition="'$(DocumentationFile)' != '' AND '$(DisableDefaultDocumentation)' != 'true'">
-    <Exec Command="dotnet run --file &quot;..\scripts\Format-Documentation.cs&quot; -- &quot;$(DefaultDocumentationFolder)\README.md&quot; README.md &quot;$(MSBuildProjectExtensionsPath)documentation\link-cache.json&quot; DocumentationIcons.json" />
+    <Exec Command="dotnet run --file &quot;$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '..', 'scripts', 'Format-Documentation.cs'))&quot; -- &quot;$([System.IO.Path]::Combine('$(DefaultDocumentationFolder)', 'README.md'))&quot; README.md &quot;$([System.IO.Path]::Combine('$(MSBuildProjectExtensionsPath)', 'documentation', 'link-cache.json'))&quot; DocumentationIcons.json" />
   </Target>
 
   <Target Name="GenerateReadmeBeforePack" BeforeTargets="GenerateNuspec" DependsOnTargets="DefaultDocumentation" Condition="'$(NoBuild)' != 'true'" />
