@@ -23,9 +23,9 @@ dotnet add package Cubusky.Stats.Generators
 
 ## 🪾 Extensions
 
-If you want to get started quick, you can use our following extensions as a jump-off point:
+If you want to get started quick, you can use our following extensions as a jumping-off point:
 
-| | Extension | Docs |
+| | Extension | Code Docs |
 | --- | --- | --- |
 | `dotnet add package` | [Cubusky.Stats.Rpg][rpg-nuget] | [A set of RPG-related stats][rpg-docs] |
 
@@ -110,7 +110,7 @@ This is the documentation for Stats. It will help you to create your own stats, 
 
 ## :hammer_and_wrench: Creating Stats
 
-Stats need a lot of base implementation. Luckily, this implementation is always the same, and we can utilize source generation to do the work for us!
+[Stats need a lot of base implementation][generator-docs]. Luckily, this implementation is always the same, and we can utilize source generation to do the work for us!
 
 To create your own stat, it requires the following:
 
@@ -347,6 +347,7 @@ public class PriestNode : Node
 [nuget]: https://www.nuget.org/packages/Cubusky.Stats
 [generators-nuget]: https://www.nuget.org/packages/Cubusky.Stats.Generators
 [rpg-nuget]: https://www.nuget.org/packages/Cubusky.Stats.Rpg
+[generator-docs]: Cubusky.Stats.Generators/README.md
 [rpg-docs]: Cubusky.Stats.Rpg/README.md
 [buildingblocks]: https://github.com/Cubusky/BuildingBlocks
 [buildingblocks-override]: https://github.com/Cubusky/BuildingBlocks#-extendable-and-overridable

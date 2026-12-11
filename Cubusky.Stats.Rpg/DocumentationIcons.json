@@ -1,0 +1,18 @@
+{
+  "Cubusky.Stats.Rpg.Currency": "\uD83E\uDE99",
+  "Cubusky.Stats.Rpg.ICurrency": "\uD83E\uDE99",
+  "Cubusky.Stats.Rpg.Durability": "\uD83D\uDEE1\uFE0F",
+  "Cubusky.Stats.Rpg.IDurability": "\uD83D\uDEE1\uFE0F",
+  "Cubusky.Stats.Rpg.ExperiencePoints": "\u2728",
+  "Cubusky.Stats.Rpg.IExperiencePoints": "\u2728",
+  "Cubusky.Stats.Rpg.HitPoints": "\u2764\uFE0F",
+  "Cubusky.Stats.Rpg.IHitPoints": "\u2764\uFE0F",
+  "Cubusky.Stats.Rpg.Level": "\uD83D\uDD1D",
+  "Cubusky.Stats.Rpg.ILevel": "\uD83D\uDD1D",
+  "Cubusky.Stats.Rpg.ManaPoints": "\uD83C\uDF00",
+  "Cubusky.Stats.Rpg.IManaPoints": "\uD83C\uDF00",
+  "Cubusky.Stats.Rpg.Stamina": "\u26A1",
+  "Cubusky.Stats.Rpg.IStamina": "\u26A1",
+  "Cubusky.Stats.Rpg.Weight": "\uD83E\uDEA8",
+  "Cubusky.Stats.Rpg.IWeight": "\uD83E\uDEA8"
+}

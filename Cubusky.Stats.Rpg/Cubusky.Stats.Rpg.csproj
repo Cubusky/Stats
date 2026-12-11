@@ -33,6 +33,26 @@
     <RepositoryUrl>https://github.com/Cubusky/Stats</RepositoryUrl>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <DefaultDocumentationFolder>$(MSBuildProjectExtensionsPath)documentation\$(Configuration)\$(TargetFramework)</DefaultDocumentationFolder>
+    <DefaultDocumentationAssemblyPageName>README</DefaultDocumentationAssemblyPageName>
+    <DefaultDocumentationGeneratedPages>Assembly</DefaultDocumentationGeneratedPages>
+    <DefaultDocumentationGeneratedAccessModifiers>Api</DefaultDocumentationGeneratedAccessModifiers>
+    <DefaultDocumentationIncludeUndocumentedItems>true</DefaultDocumentationIncludeUndocumentedItems>
+  </PropertyGroup>
+
+  <Target Name="FormatGeneratedReadme" AfterTargets="DefaultDocumentation" Condition="'$(DocumentationFile)' != '' AND '$(DisableDefaultDocumentation)' != 'true'">
+    <Exec Command="dotnet run --file &quot;..\scripts\Format-Documentation.cs&quot; -- &quot;$(DefaultDocumentationFolder)\README.md&quot; README.md &quot;$(MSBuildProjectExtensionsPath)documentation\link-cache.json&quot; DocumentationIcons.json" />
+  </Target>
+
+  <Target Name="GenerateReadmeBeforePack" BeforeTargets="GenerateNuspec" DependsOnTargets="DefaultDocumentation" Condition="'$(NoBuild)' != 'true'" />
+
+  <ItemGroup>
+    <PackageReference Include="DefaultDocumentation" PrivateAssets="all" />
+    <UpToDateCheckInput Include="..\scripts\Format-Documentation.cs;DocumentationIcons.json" />
+    <UpToDateCheckOutput Include="README.md" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Include="./README.md" Pack="true" PackagePath="" />
     <None Include="../LICENSE" Pack="true" PackagePath="/" />
